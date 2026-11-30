@@ -12,7 +12,6 @@ var bloque_inicio: BloqueItem
 
 func _ready() -> void:
 	custom_minimum_size = Vector2(250, 200)
-	asegurar_bloque_inicio()
 	_actualizar_estado_vacio()
 
 func asegurar_bloque_inicio() -> void:
@@ -60,8 +59,8 @@ func _drop_data(at_position: Vector2, data: Variant) -> void:
 	if not _can_drop_data(at_position, data):
 		return
 
-	# Asegurar que siempre se coloque debajo del bloque de inicio (índice >= 1)
-	var idx_destino = max(1, _calcular_indice_insercion(at_position.y))
+	# Los bloques normales van debajo de INICIO cuando este ya fue colocado.
+	var idx_destino = _calcular_indice_insercion(at_position.y)
 
 	if data.get("es_de_paleta", false):
 		var nuevo_bloque: BloqueItem
@@ -76,9 +75,16 @@ func _drop_data(at_position: Vector2, data: Variant) -> void:
 		var cat = data.get("categoria", "")
 		var color_b = data.get("color_borde", Color(0.545, 0.796, 0.569))
 		var param = data.get("parametro_valor", 1)
+		if id_cmd == "INICIO":
+			if is_instance_valid(bloque_inicio):
+				return
+			idx_destino = 0
 
 		nuevo_bloque.configurar(id_cmd, tit, pref, color_b, false, param, cat)
-		nuevo_bloque.solicitado_eliminar.connect(_on_bloque_solicitado_eliminar)
+		if id_cmd == "INICIO":
+			bloque_inicio = nuevo_bloque
+		else:
+			nuevo_bloque.solicitado_eliminar.connect(_on_bloque_solicitado_eliminar)
 		nuevo_bloque.parametro_cambiado.connect(func(_b, _v): algoritmo_modificado.emit())
 
 		contenedor_bloques.add_child(nuevo_bloque)
@@ -97,6 +103,8 @@ func agregar_comando(id_cmd: String, param: int = 1, p_tit: String = "", p_pref:
 		contenedor_bloques = get_node_or_null("Scroll/ContenedorBloques")
 	if not is_instance_valid(contenedor_bloques):
 		return
+	if id_cmd == "INICIO" and is_instance_valid(bloque_inicio):
+		return
 	var nuevo_bloque: BloqueItem
 	if escena_bloque:
 		nuevo_bloque = escena_bloque.instantiate() as BloqueItem
@@ -106,17 +114,23 @@ func agregar_comando(id_cmd: String, param: int = 1, p_tit: String = "", p_pref:
 	var tit = p_tit if not p_tit.is_empty() else id_cmd.capitalize()
 	var pref = p_pref if not p_pref.is_empty() else "[%s]" % id_cmd.substr(0, 3)
 	nuevo_bloque.configurar(id_cmd, tit, pref, p_color, false, param, p_cat)
-	nuevo_bloque.solicitado_eliminar.connect(_on_bloque_solicitado_eliminar)
+	if id_cmd == "INICIO":
+		bloque_inicio = nuevo_bloque
+	else:
+		nuevo_bloque.solicitado_eliminar.connect(_on_bloque_solicitado_eliminar)
 	nuevo_bloque.parametro_cambiado.connect(func(_b, _v): algoritmo_modificado.emit())
 
 	contenedor_bloques.add_child(nuevo_bloque)
+	contenedor_bloques.move_child(nuevo_bloque, 0 if id_cmd == "INICIO" else contenedor_bloques.get_child_count() - 1)
 	_actualizar_estado_vacio()
 	algoritmo_modificado.emit()
 
 func _calcular_indice_insercion(pos_y: float) -> int:
 	var hijos = contenedor_bloques.get_children()
-	var indice = 1 # Siempre debajo del bloque de inicio
-	for i in range(1, hijos.size()):
+	var tiene_inicio := is_instance_valid(bloque_inicio)
+	var indice = 1 if tiene_inicio else 0
+	var primer_bloque = 1 if tiene_inicio else 0
+	for i in range(primer_bloque, hijos.size()):
 		var h = hijos[i]
 		if h is BloqueItem and h.visible and h.id_comando != "INICIO":
 			var center_y = h.global_position.y + (h.size.y * 0.5) - contenedor_bloques.global_position.y
