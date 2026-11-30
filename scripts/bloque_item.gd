@@ -13,19 +13,19 @@ enum TipoForma {
 # Paleta de colores consistente con la temática del juego
 const COLORES_CATEGORIA = {
 	"evento": {
-		"borde": Color(0.78, 0.45, 0.98, 1.0),               # Morado del evento INICIO
-		"fondo": Color(0.20, 0.12, 0.28, 0.98),              # Fondo morado oscuro
-		"prefijo": Color(0.88, 0.65, 1.0, 1.0)
+		"borde": Color(0.631373, 0.85098, 0.65098, 1.0),      # Verde claro luminoso (Tema)
+		"fondo": Color(0.14, 0.22, 0.18, 0.98),              # Fondo menta oscuro
+		"prefijo": Color(0.631373, 0.85098, 0.65098, 1.0)
 	},
 	"movimiento": {
-		"borde": Color(0.38, 0.82, 0.95, 1.0),               # Celeste de movimiento
-		"fondo": Color(0.08, 0.18, 0.24, 0.98),              # Azul espacial oscuro
-		"prefijo": Color(0.48, 0.88, 1.0, 1.0)
+		"borde": Color(0.545098, 0.796078, 0.568627, 1.0),   # Verde primario Spido (Tema)
+		"fondo": Color(0.12, 0.17, 0.15, 0.98),              # Fondo verde suave
+		"prefijo": Color(0.545098, 0.796078, 0.568627, 1.0)
 	},
 	"giro": {
-		"borde": Color(0.38, 0.82, 0.95, 1.0),               # Celeste de movimiento
-		"fondo": Color(0.08, 0.18, 0.24, 0.98),              # Azul espacial oscuro
-		"prefijo": Color(0.48, 0.88, 1.0, 1.0)
+		"borde": Color(0.631373, 0.85098, 0.65098, 1.0),      # Verde claro luminoso (Tema)
+		"fondo": Color(0.13, 0.19, 0.17, 0.98),              # Fondo menta sutil
+		"prefijo": Color(0.631373, 0.85098, 0.65098, 1.0)
 	},
 	"accion": {
 		"borde": Color(0.435294, 0.686275, 0.470588, 1.0),   # Verde medio / esmeralda (Tema)
@@ -33,9 +33,9 @@ const COLORES_CATEGORIA = {
 		"prefijo": Color(0.435294, 0.686275, 0.470588, 1.0)
 	},
 	"control": {
-		"borde": Color(0.98, 0.78, 0.25, 1.0),               # Amarillo de control de flujo
-		"fondo": Color(0.24, 0.20, 0.08, 0.98),              # Fondo ámbar oscuro
-		"prefijo": Color(1.0, 0.86, 0.38, 1.0)
+		"borde": Color(0.48, 0.55, 0.65, 1.0),               # Gris claro / pizarra azulada (Tema)
+		"fondo": Color(0.16, 0.19, 0.24, 0.98),              # Fondo gris pizarra
+		"prefijo": Color(0.60, 0.68, 0.78, 1.0)
 	}
 }
 
@@ -281,8 +281,8 @@ func _draw() -> void:
 	draw_polyline(tab_line, color_b.lightened(0.2), 1.2)
 
 func _get_drag_data(_at_position: Vector2) -> Variant:
-	if tipo_forma == TipoForma.FORMA_INICIO and not es_de_paleta:
-		return null # El bloque colocado en el lienzo queda fijo arriba
+	if tipo_forma == TipoForma.FORMA_INICIO:
+		return null # El bloque de inicio no se arrastra fuera del tope
 
 	var preview = PanelContainer.new()
 	var st = StyleBoxFlat.new()

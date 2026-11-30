@@ -1,8 +1,9 @@
-[gd_scene format=3 uid="uid://b2o3uj7dapgq6"]
+[gd_scene load_steps=8 format=3]
 
-[ext_resource type="Script" uid="uid://dlc57llfqrsm0" path="res://scripts/auth.gd" id="1_auth"]
-[ext_resource type="Texture2D" uid="uid://cd8goxyllja0t" path="res://assets/menu/fondo_spidocode_0.png" id="2_fondo"]
+[ext_resource type="Script" path="res://scripts/auth.gd" id="1_auth"]
+[ext_resource type="Texture2D" path="res://assets/menu/fondo_spidocode_0.png" id="2_fondo"]
 [ext_resource type="FontFile" uid="uid://dngowim4rpcq" path="res://assets/fonts/PixelifySans.ttf" id="3_pixelify"]
+[ext_resource type="Script" path="res://scripts/primary_button.gd" id="primary_button"]
 
 [sub_resource type="StyleBoxFlat" id="PanelAuth"]
 content_margin_left = 28.0
@@ -51,42 +52,7 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="ButtonAuth"]
-content_margin_left = 14.0
-content_margin_top = 9.0
-content_margin_right = 14.0
-content_margin_bottom = 9.0
-bg_color = Color(0.545098, 0.796078, 0.568627, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 6
-border_color = Color(0.435294, 0.686275, 0.470588, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-shadow_color = Color(0.12549, 0.156863, 0.2, 0.92)
-shadow_size = 2
-shadow_offset = Vector2(0, 6)
-
-[sub_resource type="StyleBoxFlat" id="ButtonAuthHover"]
-content_margin_left = 14.0
-content_margin_top = 9.0
-content_margin_right = 14.0
-content_margin_bottom = 9.0
-bg_color = Color(0.631373, 0.85098, 0.65098, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 6
-border_color = Color(0.435294, 0.686275, 0.470588, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-
-[node name="Auth" type="Control" unique_id=48956217]
+[node name="Auth" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -95,7 +61,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_auth")
 
-[node name="Fondo" type="TextureRect" parent="." unique_id=706331063]
+[node name="Fondo" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -104,27 +70,26 @@ grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("2_fondo")
 expand_mode = 1
-stretch_mode = 6
-mouse_filter = 2
+stretch_mode = 5
 
-[node name="Titulo" type="Label" parent="." unique_id=796783364]
+[node name="Titulo" type="Label" parent="."]
 layout_mode = 1
 offset_left = 36.0
 offset_top = 34.0
 offset_right = 1200.0
 offset_bottom = 250.0
+theme_override_fonts/font = ExtResource("3_pixelify")
 theme_override_colors/font_color = Color(0.956863, 0.964706, 0.94902, 1)
-theme_override_colors/font_shadow_color = Color(0.35, 0.08, 0.85, 0.8)
 theme_override_colors/font_outline_color = Color(0.12549, 0.156863, 0.2, 1)
+theme_override_colors/font_shadow_color = Color(0.35, 0.08, 0.85, 0.8)
+theme_override_constants/outline_size = 15
 theme_override_constants/shadow_offset_x = 5
 theme_override_constants/shadow_offset_y = 7
-theme_override_constants/outline_size = 15
-theme_override_fonts/font = ExtResource("3_pixelify")
 theme_override_font_sizes/font_size = 150
 text = "SPIDOCODE 0"
 horizontal_alignment = 1
 
-[node name="Panel" type="PanelContainer" parent="." unique_id=1703182123]
+[node name="Panel" type="PanelContainer" parent="."]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -139,17 +104,17 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("PanelAuth")
 
-[node name="Contenedor" type="VBoxContainer" parent="Panel" unique_id=242581138]
+[node name="Contenedor" type="VBoxContainer" parent="Panel"]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="Subtitulo" type="Label" parent="Panel/Contenedor" unique_id=755162006]
+[node name="Subtitulo" type="Label" parent="Panel/Contenedor"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "◆ INICIA SESIÓN O CREA TU CUENTA ◆"
+text = "INICIA SESIÓN O CREA TU CUENTA"
 horizontal_alignment = 1
 
-[node name="Email" type="LineEdit" parent="Panel/Contenedor" unique_id=269642325]
+[node name="Email" type="LineEdit" parent="Panel/Contenedor"]
 layout_mode = 2
 theme_override_colors/font_placeholder_color = Color(0.600354, 0.864918, 0.62993, 0.7)
 theme_override_font_sizes/font_size = 17
@@ -157,7 +122,7 @@ theme_override_styles/normal = SubResource("InputNormal")
 theme_override_styles/focus = SubResource("InputFocus")
 placeholder_text = "Email"
 
-[node name="Password" type="LineEdit" parent="Panel/Contenedor" unique_id=1719979280]
+[node name="Password" type="LineEdit" parent="Panel/Contenedor"]
 layout_mode = 2
 theme_override_colors/font_placeholder_color = Color(0.600354, 0.864918, 0.62993, 0.7)
 theme_override_font_sizes/font_size = 17
@@ -166,28 +131,27 @@ theme_override_styles/focus = SubResource("InputFocus")
 placeholder_text = "Contraseña"
 secret = true
 
-[node name="RecuperarPassword" type="Button" parent="Panel/Contenedor" unique_id=2112220045]
+[node name="RecuperarPassword" type="Button" parent="Panel/Contenedor"]
 layout_mode = 2
 theme_type_variation = &"SecondaryButton"
 text = "¿Olvidaste tu contraseña?"
 
-[node name="IniciarSesion" type="Button" parent="Panel/Contenedor" unique_id=2068988858]
+[node name="IniciarSesion" type="Button" parent="Panel/Contenedor"]
+script = ExtResource("primary_button")
 layout_mode = 2
-theme_override_styles/normal = SubResource("ButtonAuth")
-theme_override_styles/hover = SubResource("ButtonAuthHover")
 text = "Iniciar sesión"
 
-[node name="Registrarse" type="Button" parent="Panel/Contenedor" unique_id=1403295255]
+[node name="Registrarse" type="Button" parent="Panel/Contenedor"]
 layout_mode = 2
 theme_type_variation = &"SecondaryButton"
 text = "Registrarse"
 
-[node name="Volver" type="Button" parent="Panel/Contenedor" unique_id=865166875]
+[node name="Volver" type="Button" parent="Panel/Contenedor"]
 layout_mode = 2
 theme_type_variation = &"SecondaryButton"
 text = "Volver"
 
-[node name="Mensaje" type="Label" parent="Panel/Contenedor" unique_id=2146992429]
+[node name="Mensaje" type="Label" parent="Panel/Contenedor"]
 layout_mode = 2
 autowrap_mode = 2
 

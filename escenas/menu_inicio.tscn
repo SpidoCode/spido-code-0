@@ -122,7 +122,6 @@ theme_override_font_sizes/font_size = 20
 text = "Salir"
 
 [node name="PanelPerfil" type="PanelContainer" parent="."]
-custom_minimum_size = Vector2(176, 68)
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -136,7 +135,6 @@ theme_override_styles/panel = SubResource("PanelPerfil")
 
 [node name="ContenedorPerfil" type="HBoxContainer" parent="PanelPerfil"]
 layout_mode = 2
-alignment = 1
 theme_override_constants/separation = 12
 
 [node name="Identidad" type="Label" parent="PanelPerfil/ContenedorPerfil"]
@@ -152,13 +150,9 @@ text_overrun_behavior = 3
 [node name="ButtonLogin" type="Button" parent="PanelPerfil/ContenedorPerfil"]
 custom_minimum_size = Vector2(144, 42)
 layout_mode = 2
-size_flags_vertical = 4
+theme_type_variation = &"SecondaryButton"
 theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = SubResource("ButtonNormal")
-theme_override_styles/pressed = SubResource("ButtonPressed")
-theme_override_styles/hover = SubResource("ButtonHover")
-theme_override_styles/focus = SubResource("ButtonHover")
-text = "Iniciar Sesion"
+text = "Iniciar sesión"
 
 [node name="Dialogo" type="AcceptDialog" parent="."]
 
