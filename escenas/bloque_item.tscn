@@ -46,13 +46,18 @@ theme_override_constants/separation = 3
 [node name="BtnMenos" type="Button" parent="Margin/HBox/BoxParametro"]
 custom_minimum_size = Vector2(18, 18)
 layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+theme_override_colors/font_color = Color(0.956863, 0.964706, 0.94902, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 11
 text = "-"
 
 [node name="LabelValor" type="Label" parent="Margin/HBox/BoxParametro"]
 custom_minimum_size = Vector2(16, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.545098, 0.796078, 0.568627, 1)
+theme_override_colors/font_color = Color(0.956863, 0.964706, 0.94902, 1)
+theme_override_colors/font_outline_color = Color(0.12549, 0.156863, 0.2, 1)
+theme_override_constants/outline_size = 1
 theme_override_font_sizes/font_size = 12
 text = "1"
 horizontal_alignment = 1
@@ -61,6 +66,9 @@ vertical_alignment = 1
 [node name="BtnMas" type="Button" parent="Margin/HBox/BoxParametro"]
 custom_minimum_size = Vector2(18, 18)
 layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+theme_override_colors/font_color = Color(0.956863, 0.964706, 0.94902, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 11
 text = "+"
 

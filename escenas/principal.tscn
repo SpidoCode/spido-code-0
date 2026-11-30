@@ -42,22 +42,6 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_Badge"]
-content_margin_left = 12.0
-content_margin_top = 6.0
-content_margin_right = 12.0
-content_margin_bottom = 6.0
-bg_color = Color(0.12549, 0.156863, 0.207843, 0.9)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.270588, 0.345098, 0.439216, 0.85)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_contadores"]
 content_margin_left = 14.0
 content_margin_top = 8.0
@@ -96,6 +80,25 @@ shadow_color = Color(0.12549, 0.156863, 0.2, 0.92)
 shadow_size = 2
 shadow_offset = Vector2(0, 6)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ada_btn_pressed"]
+content_margin_left = 8.0
+content_margin_top = 10.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.435294, 0.686275, 0.470588, 1)
+border_width_left = 3
+border_width_top = 5
+border_width_right = 3
+border_width_bottom = 2
+border_color = Color(0.345098, 0.564706, 0.384314, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0.12549, 0.156863, 0.2, 0.92)
+shadow_size = 1
+shadow_offset = Vector2(0, 2)
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ada_btn_hover"]
 content_margin_left = 8.0
 content_margin_top = 6.0
@@ -118,25 +121,6 @@ expand_margin_bottom = 2.0
 shadow_color = Color(0.12549, 0.156863, 0.2, 0.92)
 shadow_size = 2
 shadow_offset = Vector2(0, 6)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ada_btn_pressed"]
-content_margin_left = 8.0
-content_margin_top = 10.0
-content_margin_right = 8.0
-content_margin_bottom = 4.0
-bg_color = Color(0.435294, 0.686275, 0.470588, 1)
-border_width_left = 3
-border_width_top = 5
-border_width_right = 3
-border_width_bottom = 2
-border_color = Color(0.345098, 0.564706, 0.384314, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-shadow_color = Color(0.12549, 0.156863, 0.2, 0.92)
-shadow_size = 1
-shadow_offset = Vector2(0, 2)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_CardADA"]
 content_margin_left = 16.0
@@ -162,39 +146,92 @@ color = Color(0.545098, 0.796078, 0.568627, 0.75)
 thickness = 2
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_Consola"]
-content_margin_left = 12.0
+content_margin_left = 10.0
 content_margin_top = 10.0
-content_margin_right = 12.0
+content_margin_right = 10.0
 content_margin_bottom = 10.0
-bg_color = Color(0.101961, 0.12549, 0.168627, 0.95)
+bg_color = Color(0.270588, 0.301961, 0.352941, 0.98)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.34902, 0.388235, 0.447059, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0.12549, 0.156863, 0.2, 0.95)
+shadow_size = 8
+shadow_offset = Vector2(0, 8)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_TabContainer"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_TabSelected"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+bg_color = Color(0.12549, 0.156863, 0.2, 0.98)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.34902, 0.388235, 0.447059, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_left = 0
+corner_radius_bottom_right = 0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_TabUnselected"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+bg_color = Color(0.12549, 0.156863, 0.2, 0.95)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.270588, 0.345098, 0.439216, 0.95)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
-shadow_color = Color(0.04, 0.06, 0.08, 0.85)
-shadow_size = 6
-shadow_offset = Vector2(0, 6)
+border_color = Color(0.34902, 0.388235, 0.447059, 0.9)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_TabHover"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+bg_color = Color(0.34902, 0.388235, 0.447059, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.545098, 0.796078, 0.568627, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_Drawer"]
 content_margin_left = 10.0
 content_margin_top = 10.0
 content_margin_right = 10.0
 content_margin_bottom = 10.0
-bg_color = Color(0.12549, 0.156863, 0.207843, 0.95)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.34902, 0.447059, 0.54902, 0.9)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
+bg_color = Color(0.270588, 0.301961, 0.352941, 0.98)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.34902, 0.388235, 0.447059, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0.12549, 0.156863, 0.2, 0.95)
+shadow_size = 8
+shadow_offset = Vector2(0, 8)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_Modal"]
 content_margin_left = 24.0
@@ -335,7 +372,6 @@ visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(0.35, 0.95, 0.55, 1)
 theme_override_font_sizes/font_size = 12
-text = ""
 
 [node name="LabelEstadoFase" type="Label" parent="HUD/TopLeftContainer/TarjetaMision/VBox/HBoxEstadoFase" unique_id=2009212181]
 unique_name_in_owner = true
@@ -440,8 +476,8 @@ theme_override_colors/font_outline_color = Color(0.12549, 0.156863, 0.2, 1)
 theme_override_constants/outline_size = 2
 theme_override_font_sizes/font_size = 17
 theme_override_styles/normal = SubResource("StyleBoxFlat_ada_btn_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_ada_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_ada_btn_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_ada_btn_hover")
 text = "SISTEMA ADA  ▲"
 
 [node name="CardADA" type="PanelContainer" parent="HUD/RightSidebarADA" unique_id=627830607]
@@ -479,7 +515,7 @@ theme_override_font_sizes/font_size = 13
 text = "● EN CURSO"
 horizontal_alignment = 2
 
-[node name="Separador" type="HSeparator" parent="HUD/RightSidebarADA/CardADA/VBox"]
+[node name="Separador" type="HSeparator" parent="HUD/RightSidebarADA/CardADA/VBox" unique_id=1286134842]
 layout_mode = 2
 theme_override_styles/separator = SubResource("StyleSeparadorADA")
 
@@ -488,12 +524,11 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_colors/font_color = Color(0.956863, 0.964706, 0.94902, 1)
-theme_override_colors/font_outline_color = Color(0.12549, 0.156863, 0.2, 1)
 theme_override_colors/font_shadow_color = Color(0.05, 0.07, 0.1, 0.9)
-theme_override_constants/outline_size = 1
+theme_override_colors/font_outline_color = Color(0.12549, 0.156863, 0.2, 1)
 theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 2
-theme_override_constants/line_separation = 4
+theme_override_constants/outline_size = 1
 theme_override_font_sizes/font_size = 13
 text = "Unidad astronauta, enlace establecido. Soy A.D.A., tu asistente de ensamblaje en el hangar."
 autowrap_mode = 3
@@ -518,8 +553,8 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -446.0
-offset_top = -696.0
+offset_left = -514.0
+offset_top = -569.0
 offset_right = -16.0
 offset_bottom = -16.0
 grow_horizontal = 0
@@ -534,58 +569,38 @@ theme_override_constants/separation = 6
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="HandleResize" type="Button" parent="HUD/ConsolaAstronauta/VBox/HBoxConsolaTop" unique_id=1916682055]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(28, 24)
-layout_mode = 2
-theme_type_variation = &"SecondaryButton"
-theme_override_font_sizes/font_size = 13
-text = "⤢"
-tooltip_text = "Arrastra para redimensionar la consola libremente"
-mouse_default_cursor_shape = 12
-
 [node name="Titulo" type="Label" parent="HUD/ConsolaAstronauta/VBox/HBoxConsolaTop" unique_id=2126602604]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.545098, 0.796078, 0.568627, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_colors/font_outline_color = Color(0.12549, 0.156863, 0.2, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 16
 text = "CONSOLA"
-
-[node name="BtnPista" type="Button" parent="HUD/ConsolaAstronauta/VBox/HBoxConsolaTop" unique_id=1174410878]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(55, 24)
-layout_mode = 2
-theme_type_variation = &"SecondaryButton"
-theme_override_font_sizes/font_size = 12
-text = "Pista"
-
-[node name="BtnTogglePaleta" type="Button" parent="HUD/ConsolaAstronauta/VBox/HBoxConsolaTop" unique_id=2085183986]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(80, 24)
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "BLOQUES"
-
-[node name="BtnMaximizarConsola" type="Button" parent="HUD/ConsolaAstronauta/VBox/HBoxConsolaTop" unique_id=2085183987]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(85, 24)
-layout_mode = 2
-theme_type_variation = &"SecondaryButton"
-theme_override_font_sizes/font_size = 12
-text = "EXPANDIR"
 
 [node name="BtnMinimizarConsola" type="Button" parent="HUD/ConsolaAstronauta/VBox/HBoxConsolaTop" unique_id=1739064218]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(70, 24)
+custom_minimum_size = Vector2(36, 34)
 layout_mode = 2
 theme_type_variation = &"SecondaryButton"
-text = "PLEGAR"
+text = "—"
 
 [node name="EquipoCodigo" type="TabContainer" parent="HUD/ConsolaAstronauta/VBox" unique_id=1987048986]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxEmpty_TabContainer")
 current_tab = 0
+theme_override_colors/font_selected_color = Color(0.956863, 0.964706, 0.94902, 1)
+theme_override_colors/font_unselected_color = Color(0.75, 0.78, 0.78, 1)
+theme_override_colors/font_hovered_color = Color(0.956863, 0.964706, 0.94902, 1)
+theme_override_colors/font_outline_color = Color(0.12549, 0.156863, 0.2, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 14
+theme_override_constants/tab_separation = -2
+theme_override_styles/tab_selected = SubResource("StyleBoxFlat_TabSelected")
+theme_override_styles/tab_unselected = SubResource("StyleBoxFlat_TabUnselected")
+theme_override_styles/tab_hovered = SubResource("StyleBoxFlat_TabHover")
 
 [node name="LienzoAstronauta1" parent="HUD/ConsolaAstronauta/VBox/EquipoCodigo" unique_id=75565874 instance=ExtResource("5_lienzo")]
 unique_name_in_owner = true
@@ -675,14 +690,6 @@ theme_type_variation = &"SecondaryButton"
 theme_override_font_sizes/font_size = 12
 text = "DUPLICAR"
 
-[node name="BtnVelocidad" type="Button" parent="HUD/ConsolaAstronauta/VBox/HBoxConsolaBottom" unique_id=1193255383]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(36, 34)
-layout_mode = 2
-theme_type_variation = &"SecondaryButton"
-theme_override_font_sizes/font_size = 12
-text = "1x"
-
 [node name="Spacer" type="Control" parent="HUD/ConsolaAstronauta/VBox/HBoxConsolaBottom" unique_id=143657832]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -726,15 +733,17 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.545098, 0.796078, 0.568627, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_colors/font_outline_color = Color(0.12549, 0.156863, 0.2, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 16
 text = "PALETA DE BLOQUES"
 
 [node name="BtnCerrarPaleta" type="Button" parent="HUD/DrawerPaleta/VBox/HBoxTit" unique_id=1434780341]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(70, 24)
+custom_minimum_size = Vector2(36, 34)
 layout_mode = 2
 theme_type_variation = &"SecondaryButton"
-text = "PLEGAR"
+text = "—"
 
 [node name="PaletaScroll" type="ScrollContainer" parent="HUD/DrawerPaleta/VBox" unique_id=546687741]
 layout_mode = 2

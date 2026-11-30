@@ -48,10 +48,7 @@ extends Control
 # Consola Flotante y Paleta Desplegable
 @onready var consola_astronauta: PanelContainer = %ConsolaAstronauta
 @onready var btn_minimizar_consola: Button = %BtnMinimizarConsola
-@onready var btn_maximizar_consola: Button = get_node_or_null("%BtnMaximizarConsola")
-@onready var handle_resize: Button = get_node_or_null("%HandleResize")
 @onready var btn_abrir_consola_flotante: Button = %BtnAbrirConsolaFlotante
-@onready var btn_toggle_paleta: Button = %BtnTogglePaleta
 @onready var drawer_paleta: PanelContainer = %DrawerPaleta
 @onready var btn_cerrar_paleta: Button = %BtnCerrarPaleta
 @onready var btn_abrir_paleta_flotante: Button = %BtnAbrirPaletaFlotante
@@ -62,8 +59,6 @@ extends Control
 @onready var btn_reiniciar: Button = %BtnReiniciar
 @onready var btn_limpiar: Button = %BtnLimpiar
 @onready var btn_duplicar: Button = %BtnDuplicar
-@onready var btn_velocidad: Button = %BtnVelocidad
-@onready var btn_pista: Button = %BtnPista
 @onready var label_estado: Label = %LabelEstado
 
 # Modal Centro de Mejoras
@@ -275,23 +270,21 @@ const PASOS_GUIA = [
 	{"titulo": "4. EJECUTA & DEPURA", "texto": "Presiona 'Ejecutar' para correr tu algoritmo. También puedes usar 'Paso a Paso' para probar paso a paso."}
 ]
 
-var consola_maximizada: bool = false
 var redimensionando_consola: bool = false
-var mouse_inicio_redimension_consola: Vector2 = Vector2.ZERO
-var tamano_inicio_consola: Vector2 = Vector2.ZERO
-const TAMANO_CONSOLA_NORMAL = Vector2(430.0, 680.0)
-const TAMANO_CONSOLA_MAXIMA = Vector2(620.0, 840.0)
+var bordes_redimension_consola: Vector2 = Vector2.ZERO
+const TAMANO_CONSOLA_NORMAL = Vector2(400.0, 500.0)
 const TAMANO_CONSOLA_MINIMO = Vector2(360.0, 380.0)
 
 const COMANDOS_DISPONIBLES = {
-	"AVANZAR": {"tit": "Avanzar", "prefijo": "", "cat": "movimiento", "color": Color(0.545098, 0.796078, 0.568627, 1.0)},
-	"AVANZAR_2": {"tit": "Avanzar 2", "prefijo": "", "cat": "movimiento", "color": Color(0.545098, 0.796078, 0.568627, 1.0)},
-	"AVANZAR_3": {"tit": "Avanzar 3", "prefijo": "", "cat": "movimiento", "color": Color(0.545098, 0.796078, 0.568627, 1.0)},
-	"RETROCEDER": {"tit": "Retroceder", "prefijo": "", "cat": "movimiento", "color": Color(0.545098, 0.796078, 0.568627, 1.0)},
-	"GIRAR_DER": {"tit": "Girar Der", "prefijo": "", "cat": "giro", "color": Color(0.631373, 0.85098, 0.65098, 1.0)},
-	"GIRAR_IZQ": {"tit": "Girar Izq", "prefijo": "", "cat": "giro", "color": Color(0.631373, 0.85098, 0.65098, 1.0)},
-	"GIRO_180": {"tit": "Giro 180°", "prefijo": "", "cat": "giro", "color": Color(0.631373, 0.85098, 0.65098, 1.0)},
-	"BUCLE": {"tit": "Bucle", "prefijo": "", "cat": "control", "color": Color(0.48, 0.55, 0.65, 1.0)},
+	"INICIO": {"tit": "Inicio", "prefijo": "", "cat": "evento", "color": Color(0.78, 0.45, 0.98, 1.0)},
+	"AVANZAR": {"tit": "Avanzar", "prefijo": "", "cat": "movimiento", "color": Color(0.38, 0.82, 0.95, 1.0)},
+	"AVANZAR_2": {"tit": "Avanzar 2", "prefijo": "", "cat": "movimiento", "color": Color(0.38, 0.82, 0.95, 1.0)},
+	"AVANZAR_3": {"tit": "Avanzar 3", "prefijo": "", "cat": "movimiento", "color": Color(0.38, 0.82, 0.95, 1.0)},
+	"RETROCEDER": {"tit": "Retroceder", "prefijo": "", "cat": "movimiento", "color": Color(0.38, 0.82, 0.95, 1.0)},
+	"GIRAR_DER": {"tit": "Girar Der", "prefijo": "", "cat": "giro", "color": Color(0.38, 0.82, 0.95, 1.0)},
+	"GIRAR_IZQ": {"tit": "Girar Izq", "prefijo": "", "cat": "giro", "color": Color(0.38, 0.82, 0.95, 1.0)},
+	"GIRO_180": {"tit": "Giro 180°", "prefijo": "", "cat": "giro", "color": Color(0.38, 0.82, 0.95, 1.0)},
+	"BUCLE": {"tit": "Bucle", "prefijo": "", "cat": "control", "color": Color(0.98, 0.78, 0.25, 1.0)},
 	"TOMAR_PIEZA": {"tit": "Tomar Pieza", "prefijo": "", "cat": "accion", "color": Color(0.435294, 0.686275, 0.470588, 1.0)},
 	"ENSAMBLAR": {"tit": "Depositar", "prefijo": "", "cat": "accion", "color": Color(0.435294, 0.686275, 0.470588, 1.0)},
 	"DIAGNOSTICO": {"tit": "Diagnóstico", "prefijo": "", "cat": "accion", "color": Color(0.435294, 0.686275, 0.470588, 1.0)}
@@ -335,7 +328,7 @@ func _ready() -> void:
 func _input(event: InputEvent) -> void:
 	if redimensionando_consola:
 		if event is InputEventMouseMotion:
-			_redimensionar_consola(get_viewport().get_mouse_position())
+			_redimensionar_consola(get_viewport().get_mouse_position(), bordes_redimension_consola)
 		elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
 			redimensionando_consola = false
 
@@ -478,7 +471,11 @@ func _actualizar_paleta(bloques_permitidos: Array) -> void:
 	for child in paleta_contenedor.get_children():
 		child.queue_free()
 
-	for id_cmd in bloques_permitidos:
+	var bloques_a_mostrar = bloques_permitidos.duplicate()
+	if not bloques_a_mostrar.has("INICIO"):
+		bloques_a_mostrar.push_front("INICIO")
+
+	for id_cmd in bloques_a_mostrar:
 		if COMANDOS_DISPONIBLES.has(id_cmd):
 			var data = COMANDOS_DISPONIBLES[id_cmd]
 			var bloque: BloqueItem
@@ -514,8 +511,6 @@ func _conectar_senales() -> void:
 	btn_reiniciar.pressed.connect(_on_reiniciar_pressed)
 	btn_limpiar.pressed.connect(_on_limpiar_pressed)
 	btn_duplicar.pressed.connect(_on_duplicar_pressed)
-	if btn_velocidad:
-		btn_velocidad.pressed.connect(_on_velocidad_pressed)
 
 	if btn_fases and tarjeta_mision:
 		btn_fases.pressed.connect(func():
@@ -543,18 +538,10 @@ func _conectar_senales() -> void:
 		btn_cerrar_paleta.pressed.connect(func(): _plegar_paleta(true))
 	if btn_abrir_paleta_flotante:
 		btn_abrir_paleta_flotante.pressed.connect(func(): _plegar_paleta(false))
-	if btn_toggle_paleta:
-		btn_toggle_paleta.pressed.connect(func():
-			if is_instance_valid(drawer_paleta):
-				_plegar_paleta(drawer_paleta.visible)
-		)
-
 	if btn_minimizar_consola:
 		btn_minimizar_consola.pressed.connect(func(): _plegar_consola(true))
-	if btn_maximizar_consola:
-		btn_maximizar_consola.pressed.connect(_toggle_maximizar_consola)
-	if handle_resize:
-		handle_resize.gui_input.connect(_on_handle_resize_gui_input)
+	if consola_astronauta:
+		consola_astronauta.gui_input.connect(_on_consola_gui_input)
 	if btn_abrir_consola_flotante:
 		btn_abrir_consola_flotante.pressed.connect(func(): _plegar_consola(false))
 
@@ -566,10 +553,8 @@ func _conectar_senales() -> void:
 	btn_modal_siguiente.pressed.connect(_on_modal_siguiente_pressed)
 	btn_modal_reintentar.pressed.connect(_on_modal_reintentar_pressed)
 	btn_guia_continuar.pressed.connect(_on_guia_continuar_pressed)
-	btn_pista.pressed.connect(_on_pista_pressed)
 	btn_continuar.pressed.connect(_on_continuar_pressed)
 	btn_volver_menu.pressed.connect(_on_volver_menu_pressed)
-	btn_pista.disabled = true
 	tabs_codigo.tab_changed.connect(_on_tab_codigo_changed)
 
 	if mundo_3d:
@@ -642,8 +627,6 @@ func _plegar_paleta(plegar: bool) -> void:
 		drawer_paleta.visible = not plegar
 	if is_instance_valid(btn_abrir_paleta_flotante):
 		btn_abrir_paleta_flotante.visible = plegar
-	if is_instance_valid(btn_toggle_paleta):
-		btn_toggle_paleta.text = "BLOQUES"
 
 func _plegar_consola(plegar: bool) -> void:
 	if is_instance_valid(consola_astronauta):
@@ -651,35 +634,49 @@ func _plegar_consola(plegar: bool) -> void:
 	if is_instance_valid(btn_abrir_consola_flotante):
 		btn_abrir_consola_flotante.visible = plegar
 
-func _on_handle_resize_gui_input(event: InputEvent) -> void:
+func _on_consola_gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		redimensionando_consola = event.pressed
-		if redimensionando_consola:
-			mouse_inicio_redimension_consola = get_viewport().get_mouse_position()
-			tamano_inicio_consola = Vector2(-consola_astronauta.offset_left - 16.0, -consola_astronauta.offset_top - 16.0)
-		get_viewport().set_input_as_handled()
+		var borde = _borde_redimension_cercano(event.position)
+		if borde != Vector2.ZERO:
+			bordes_redimension_consola = borde
+			redimensionando_consola = event.pressed
+			get_viewport().set_input_as_handled()
+	elif event is InputEventMouseMotion:
+		var borde = _borde_redimension_cercano(event.position)
+		if borde.x != 0 and borde.y != 0:
+			consola_astronauta.mouse_default_cursor_shape = Control.CURSOR_FDIAGSIZE if borde.x == borde.y else Control.CURSOR_BDIAGSIZE
+		elif borde.x != 0:
+			consola_astronauta.mouse_default_cursor_shape = Control.CURSOR_HSIZE
+		elif borde.y != 0:
+			consola_astronauta.mouse_default_cursor_shape = Control.CURSOR_VSIZE
 
-func _redimensionar_consola(mouse_actual: Vector2) -> void:
+func _borde_redimension_cercano(posicion: Vector2) -> Vector2:
+	var margen := 14.0
+	var borde_x := -1.0 if posicion.x <= margen else (1.0 if posicion.x >= consola_astronauta.size.x - margen else 0.0)
+	var borde_y := -1.0 if posicion.y <= margen else (1.0 if posicion.y >= consola_astronauta.size.y - margen else 0.0)
+	return Vector2(borde_x, borde_y)
+
+func _redimensionar_consola(mouse_actual: Vector2, bordes: Vector2) -> void:
 	if not is_instance_valid(consola_astronauta):
 		return
-	var delta = mouse_actual - mouse_inicio_redimension_consola
 	var pantalla = get_viewport().get_visible_rect().size
-	var nuevo_ancho = clampf(tamano_inicio_consola.x - delta.x, TAMANO_CONSOLA_MINIMO.x, pantalla.x - 32.0)
-	var nuevo_alto = clampf(tamano_inicio_consola.y - delta.y, TAMANO_CONSOLA_MINIMO.y, pantalla.y - 32.0)
-	consola_astronauta.offset_left = -nuevo_ancho - 16.0
-	consola_astronauta.offset_top = -nuevo_alto - 16.0
-	consola_astronauta.offset_right = -16.0
-	consola_astronauta.offset_bottom = -16.0
-
-func _toggle_maximizar_consola() -> void:
-	consola_maximizada = not consola_maximizada
-	var destino = TAMANO_CONSOLA_MAXIMA if consola_maximizada else TAMANO_CONSOLA_NORMAL
-	if is_instance_valid(btn_maximizar_consola):
-		btn_maximizar_consola.text = "REDUCIR" if consola_maximizada else "EXPANDIR"
-	if is_instance_valid(consola_astronauta):
-		var tween = create_tween().set_parallel(true)
-		tween.tween_property(consola_astronauta, "offset_left", -destino.x - 16.0, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tween.tween_property(consola_astronauta, "offset_top", -destino.y - 16.0, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	var recto := consola_astronauta.get_global_rect()
+	var izquierda := recto.position.x
+	var arriba := recto.position.y
+	var derecha := recto.end.x
+	var abajo := recto.end.y
+	if bordes.x < 0:
+		izquierda = clampf(mouse_actual.x, 16.0, derecha - TAMANO_CONSOLA_MINIMO.x)
+	elif bordes.x > 0:
+		derecha = clampf(mouse_actual.x, izquierda + TAMANO_CONSOLA_MINIMO.x, pantalla.x - 16.0)
+	if bordes.y < 0:
+		arriba = clampf(mouse_actual.y, 16.0, abajo - TAMANO_CONSOLA_MINIMO.y)
+	elif bordes.y > 0:
+		abajo = clampf(mouse_actual.y, arriba + TAMANO_CONSOLA_MINIMO.y, pantalla.y - 16.0)
+	consola_astronauta.offset_left = izquierda - pantalla.x
+	consola_astronauta.offset_top = arriba - pantalla.y
+	consola_astronauta.offset_right = derecha - pantalla.x
+	consola_astronauta.offset_bottom = abajo - pantalla.y
 
 func _on_btn_codice_pressed() -> void:
 	if is_instance_valid(panel_guia):
@@ -850,24 +847,6 @@ func _on_duplicar_pressed() -> void:
 		var ok = lienzos[idx].duplicar_secuencia()
 		if ok:
 			_actualizar_estado("Secuencia algorítmica duplicada para Astronauta %d." % (idx + 1))
-
-func _on_velocidad_pressed() -> void:
-	match factor_velocidad:
-		1:
-			factor_velocidad = 2
-			Engine.time_scale = 1.8
-			btn_velocidad.text = "2x"
-			btn_velocidad.modulate = Color(0.35, 0.95, 0.65)
-		2:
-			factor_velocidad = 3
-			Engine.time_scale = 2.8
-			btn_velocidad.text = "3x"
-			btn_velocidad.modulate = Color(1.0, 0.85, 0.3)
-		3:
-			factor_velocidad = 1
-			Engine.time_scale = 1.0
-			btn_velocidad.text = "1x"
-			btn_velocidad.modulate = Color.WHITE
 
 func _on_paso_pressed() -> void:
 	if en_ejecucion: return
