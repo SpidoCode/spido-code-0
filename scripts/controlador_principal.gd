@@ -256,6 +256,15 @@ const ARBOL_MEJORAS = [
 var hitos: Array[Dictionary] = []
 var indice_hito_actual: int = 0
 var hitos_completados: Array[int] = []
+const ProgressCheckpoint = preload("res://scripts/progress_checkpoint.gd")
+var _progress_owner := ""
+var _progress_generation := -1
+var _progress_dirty := false
+var _progress_timer: Timer
+var _progress_leaving := false
+var _progress_resetting := false
+var _progress_executing := false
+var _previous_auto_quit := true
 
 var en_ejecucion: bool = false
 var detener_solicitado: bool = false
@@ -331,8 +340,69 @@ func _ready() -> void:
 	actualizar_creditos_ui()
 	_actualizar_badge_spido()
 	_aplicar_hito_actual()
+	_preparar_progreso()
+
+
+func _preparar_progreso() -> void:
+	if ProgressService.state != "ready" or ProgressService.row.is_empty():
+		return
+	if not ProgressCheckpoint.restore(self, ProgressService.row, COMANDOS_DISPONIBLES):
+		ProgressService.discard_pending()
+		var aviso := AcceptDialog.new()
+		aviso.title = "Progreso incompatible"
+		aviso.dialog_text = "La partida guardada no se pudo restaurar. Vuelve al menú para reintentar."
+		aviso.confirmed.connect(_on_volver_menu_pressed)
+		aviso.canceled.connect(_on_volver_menu_pressed)
+		add_child(aviso)
+		aviso.popup_centered()
+		return
+	_progress_owner = ProgressService.user_id
+	_progress_generation = ProgressService.session_generation()
+	_previous_auto_quit = get_tree().auto_accept_quit
+	get_tree().auto_accept_quit = false
+	_progress_timer = Timer.new()
+	_progress_timer.one_shot = true
+	_progress_timer.wait_time = 0.35
+	add_child(_progress_timer)
+	_progress_timer.timeout.connect(_capturar_progreso)
+	for canvas in [lienzo, lienzo_a2, lienzo_a3, lienzo_a4, lienzo_a5]:
+		canvas.algoritmo_modificado.connect(_marcar_progreso)
+
+
+func _exit_tree() -> void:
+	if _progress_timer != null:
+		get_tree().auto_accept_quit = _previous_auto_quit
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and _progress_timer != null:
+		_salir_con_guardado(true)
+
+
+func _marcar_progreso() -> void:
+	if not _sesion_de_progreso_vigente():
+		return
+	_progress_dirty = true
+	if not _progress_executing and not _progress_resetting:
+		_progress_timer.start()
+
+
+func _capturar_progreso(entre_ciclos := false) -> void:
+	if not _sesion_de_progreso_vigente() or not _progress_dirty or (_progress_executing and not entre_ciclos) or _progress_resetting:
+		return
+	if mundo_3d.maquina_cinta.piezas_en_transito > 0:
+		_progress_timer.start()
+		return
+	if ProgressService.queue_checkpoint(ProgressCheckpoint.capture(self), _progress_owner):
+		_progress_dirty = false
+
+
+func _sesion_de_progreso_vigente() -> bool:
+	return not _progress_owner.is_empty() and _progress_owner == ProgressService.user_id and _progress_generation == ProgressService.session_generation()
 
 func _input(event: InputEvent) -> void:
+	if _progress_leaving:
+		return
 	if redimensionando_consola:
 		if event is InputEventMouseMotion:
 			_redimensionar_consola(get_viewport().get_mouse_position())
@@ -349,6 +419,7 @@ func cambiar_hito(indice: int) -> void:
 		return
 	indice_hito_actual = indice
 	_aplicar_hito_actual(true)
+	_marcar_progreso()
 
 func _aplicar_hito_actual(reposicionar_astros: bool = true) -> void:
 	if indice_hito_actual < 0 or indice_hito_actual >= hitos.size():
@@ -686,12 +757,57 @@ func _cambiar_estado_pausa(pausado: bool) -> void:
 		btn_continuar.grab_focus()
 
 func _on_continuar_pressed() -> void:
-	_cambiar_estado_pausa(false)
+	if not _progress_leaving:
+		_cambiar_estado_pausa(false)
 
 func _on_volver_menu_pressed() -> void:
+	_salir_con_guardado(false)
+
+
+func _salir_con_guardado(cerrar_juego: bool) -> void:
+	if _progress_leaving:
+		return
+	_progress_leaving = true
+	if not _progress_owner.is_empty():
+		var estaba_en_pausa: bool = menu_pausa.visible
+		detener_solicitado = true
+		get_tree().paused = false
+		var limite := Time.get_ticks_msec() + 4500
+		while (_progress_executing or _progress_resetting or mundo_3d.maquina_cinta.piezas_en_transito > 0) and Time.get_ticks_msec() < limite:
+			await get_tree().process_frame
+		_capturar_progreso()
+		var seguro := _sesion_de_progreso_vigente() and not _progress_executing and not _progress_resetting and not _progress_dirty
+		_cambiar_estado_pausa(true)
+		if not seguro or not await ProgressService.flush() or _progress_dirty or not _sesion_de_progreso_vigente():
+			var aviso := ConfirmationDialog.new()
+			aviso.title = "Guardado pendiente"
+			aviso.dialog_text = ProgressService.message if not ProgressService.message.is_empty() else "Los últimos cambios todavía no se confirmaron. Puedes volver a intentar o salir sin guardarlos."
+			aviso.ok_button_text = "Salir sin guardar"
+			aviso.cancel_button_text = "Volver"
+			aviso.confirmed.connect(func():
+				if _sesion_de_progreso_vigente():
+					ProgressService.discard_pending()
+				_finalizar_salida(cerrar_juego)
+			)
+			var cancelar := func():
+				_progress_leaving = false
+				_cambiar_estado_pausa(estaba_en_pausa)
+				aviso.queue_free()
+			aviso.close_requested.connect(cancelar)
+			aviso.canceled.connect(cancelar)
+			add_child(aviso)
+			aviso.popup_centered()
+			return
+	_finalizar_salida(cerrar_juego)
+
+
+func _finalizar_salida(cerrar_juego: bool) -> void:
 	Engine.time_scale = 1.0
 	get_tree().paused = false
-	get_tree().change_scene_to_file(ESCENA_MENU_PRINCIPAL)
+	if cerrar_juego:
+		get_tree().quit()
+	else:
+		get_tree().change_scene_to_file(ESCENA_MENU_PRINCIPAL)
 
 func _tiene_bloque_bucle_activo(secuencias: Array) -> bool:
 	for sec in secuencias:
@@ -726,6 +842,7 @@ func _on_ejecutar_pressed() -> void:
 		return
 
 	en_ejecucion = true
+	_progress_executing = true
 	detener_solicitado = false
 	_limpiar_error()
 	errores_durante_ejecucion = 0
@@ -756,6 +873,8 @@ func _on_ejecutar_pressed() -> void:
 
 		_actualizar_estado("Ejecutando algoritmos del equipo (Ciclo %d)..." % ciclo)
 		var exito_ciclo = await _ejecutar_un_ciclo(astronautas)
+		_marcar_progreso()
+		_capturar_progreso(true)
 
 		if not exito_ciclo:
 			break
@@ -776,6 +895,7 @@ func _on_ejecutar_pressed() -> void:
 		ciclo += 1
 		await get_tree().create_timer(0.2).timeout
 
+	_progress_executing = false
 	en_ejecucion = false
 	detener_solicitado = false
 	btn_ejecutar.text = "EJECUTAR"
@@ -785,6 +905,7 @@ func _on_ejecutar_pressed() -> void:
 	if errores_durante_ejecucion == 0:
 		_actualizar_estado("Ejecución completada sin errores.")
 	_verificar_hitos_sandbox()
+	_marcar_progreso()
 
 func _ejecutar_un_ciclo(astronautas: Array) -> bool:
 	var secuencias = [
@@ -894,7 +1015,9 @@ func _on_paso_pressed() -> void:
 	_bloquear_interfaz(true)
 	bloque.resaltar_ejecucion(true)
 
+	_progress_executing = true
 	var exito = await astronauta_actual.ejecutar_accion(bloque.id_comando, bloque.parametro_valor)
+	_progress_executing = false
 	await get_tree().create_timer(0.08).timeout
 	bloque.resaltar_ejecucion(false)
 	if not exito:
@@ -908,8 +1031,10 @@ func _on_paso_pressed() -> void:
 	_bloquear_interfaz(false)
 	if indice_paso_actual >= secuencia.size():
 		_verificar_hitos_sandbox()
+	_marcar_progreso()
 
 func _on_reiniciar_pressed() -> void:
+	_progress_resetting = true
 	if en_ejecucion:
 		detener_solicitado = true
 		await get_tree().create_timer(0.15).timeout
@@ -933,6 +1058,8 @@ func _on_reiniciar_pressed() -> void:
 		mundo_3d.resaltar_astronauta_seleccionado(tabs_codigo.current_tab)
 
 	_actualizar_estado("Vuelta a base: astronautas restablecidos en sus posiciones.")
+	_progress_resetting = false
+	_marcar_progreso()
 
 func _on_limpiar_pressed() -> void:
 	if en_ejecucion: return
@@ -1092,6 +1219,7 @@ func _on_pieza_ensamblada(tipo: String) -> void:
 func ganar_creditos(cantidad: int, motivo: String = "") -> void:
 	creditos += cantidad
 	actualizar_creditos_ui()
+	_marcar_progreso()
 	if not motivo.is_empty():
 		_actualizar_estado("%s (+%d Tuercas)" % [motivo, cantidad])
 
@@ -1373,6 +1501,7 @@ func _comprar_mejora_arbol(item: Dictionary) -> void:
 
 	_verificar_hitos_sandbox(false)
 	_renderizar_centro_mejoras()
+	_marcar_progreso()
 
 func _limpiar_resaltados(secuencia: Array) -> void:
 	for b in secuencia:

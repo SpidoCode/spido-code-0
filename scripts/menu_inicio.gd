@@ -6,16 +6,42 @@ const ESCENA_AUTH := "res://escenas/auth.tscn"
 @onready var dialogo: AcceptDialog = $Dialogo
 @onready var boton_cuenta: Button = $PanelPerfil/ContenedorPerfil/ButtonLogin
 @onready var identidad: Label = $PanelPerfil/ContenedorPerfil/Identidad
+@onready var boton_jugar: Button = $PanelMenu/ContenedorPrincipal/BotonJugar
 
 func _ready() -> void:
 	preload("res://scripts/primary_button.gd").apply(dialogo.get_ok_button())
 	AuthService.session_changed.connect(_actualizar_perfil)
 	AuthService.busy_changed.connect(_actualizar_perfil)
+	ProgressService.changed.connect(_actualizar_partida)
 	_actualizar_perfil()
-	$PanelMenu/ContenedorPrincipal/BotonJugar.grab_focus()
+	_actualizar_partida()
+	boton_jugar.grab_focus()
+	if ProgressService.state == "unloaded":
+		ProgressService.load_progress()
 
 func _on_boton_jugar_pressed() -> void:
-	get_tree().change_scene_to_file(ESCENA_JUEGO)
+	match ProgressService.state:
+		"guest", "ready":
+			get_tree().change_scene_to_file(ESCENA_JUEGO)
+		"new":
+			if await ProgressService.start_new():
+				get_tree().change_scene_to_file(ESCENA_JUEGO)
+		"unloaded", "error":
+			ProgressService.load_progress()
+
+
+func _actualizar_partida() -> void:
+	boton_jugar.disabled = ProgressService.state == "loading"
+	boton_jugar.tooltip_text = ProgressService.message
+	match ProgressService.state:
+		"ready": boton_jugar.text = "CONTINUAR PARTIDA"
+		"loading": boton_jugar.text = "Cargando partida…"
+		"error": boton_jugar.text = "Reintentar carga"
+		_: boton_jugar.text = "Nueva Partida"
+	if ProgressService.state == "error" and not ProgressService.message.is_empty():
+		dialogo.title = "Progreso de partida"
+		dialogo.dialog_text = ProgressService.message
+		dialogo.popup_centered()
 
 func _on_boton_login_pressed() -> void:
 	if AuthService.is_busy():

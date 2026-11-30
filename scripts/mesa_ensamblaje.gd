@@ -95,6 +95,21 @@ func reiniciar() -> void:
 		luz_plataforma.light_energy = 0.5
 	spid_actualizado.emit(0, orden_esperado.size(), "Mesa lista. Esperando montaje de Spido (0/6).")
 
+func restaurar_montaje(etapas: Array) -> void:
+	etapas_completadas.assign(etapas)
+	var componentes := [spid_chasis, rueda_fl, rueda_fr, rueda_bl, rueda_br, spid_sensor, spid_brazos, spid_bateria]
+	var umbrales := [1, 2, 2, 3, 3, 4, 5, 6]
+	for index in range(componentes.size()):
+		var componente = componentes[index]
+		if is_instance_valid(componente):
+			componente.visible = etapas.size() >= umbrales[index]
+			if componente.visible:
+				componente.scale = Vector3.ONE
+	if luz_plataforma and not etapas.is_empty():
+		luz_plataforma.light_color = Color(0.2, 1.0, 0.5) if etapas.size() == 6 else Color(0.3, 0.7, 0.4)
+		luz_plataforma.light_energy = 2.5 if etapas.size() == 6 else 1.0
+
+
 func ensamblar_componente(_tipo: String = "") -> bool:
 	var etapa = etapas_completadas.size()
 	if etapa >= 6:

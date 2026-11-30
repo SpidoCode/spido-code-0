@@ -33,6 +33,23 @@ func get_current_user() -> Dictionary:
 	return _user.duplicate()
 
 
+func progress_headers(user_id: String) -> PackedStringArray:
+	if user_id.is_empty() or get_current_user().get("id", "") != user_id:
+		return PackedStringArray()
+	return PackedStringArray(["apikey: " + PUBLIC_KEY, "Authorization: Bearer " + _access_token])
+
+
+func refresh_for_progress(user_id: String) -> bool:
+	if progress_headers(user_id).is_empty() or _refresh_token.is_empty():
+		return false
+	var previous := _access_token
+	if _busy:
+		await busy_changed
+	else:
+		await _refresh_session()
+	return not progress_headers(user_id).is_empty() and _access_token != previous
+
+
 func sign_in(email: String, password: String) -> String:
 	if _busy or not _refresh_token.is_empty():
 		return "Ya hay una sesión o solicitud activa."
